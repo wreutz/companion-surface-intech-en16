@@ -1,6 +1,6 @@
 {
 	"name": "companion-surface-intech-en16",
-	"version": "0.4.1",
+	"version": "0.5.0",
 	"description": "Bitfocus Companion surface module for the Intech Studio Grid EN16 (16 encoders with push + RGB LED feedback, no display)",
 	"main": "dist/main.js",
 	"type": "module",
@@ -24,5 +24,6 @@
 		"rimraf": "^6.1.3",
 		"tsx": "^4.0.0",
 		"typescript": "~6.0.3"
-	}
+	},
+	"packageManager": "yarn@1.22.22"
 }

@@ -30,9 +30,9 @@ export const DEFAULT_CONFIG: En16Config = {
 	redChannel: 14,
 	gamma: 1,
 	maxStepsPerTick: 8,
-	logMidi: true,
+	logMidi: false,
 	refreshSeconds: 0,
-	startupDelaySeconds: 5,
+	startupDelaySeconds: 2,
 }
 
 const PRESENCE_POLL_MS = 2000

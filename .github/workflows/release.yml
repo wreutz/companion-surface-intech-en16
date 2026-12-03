@@ -1,0 +1,91 @@
+name: Release
+
+# Push a tag like v0.5.0 (matching package.json and companion/manifest.json)
+# to build the module package and publish it as a GitHub Release.
+# Tags with a suffix (v1.0.0-beta.1) are marked as pre-releases.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack (uses the yarn version from package.json)
+        run: corepack enable
+
+      - name: Check tag matches package.json and manifest.json
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          MAN=$(node -p "require('./companion/manifest.json').version")
+          echo "tag=$TAG package.json=$PKG manifest.json=$MAN"
+          if [ "$TAG" != "$PKG" ] || [ "$TAG" != "$MAN" ]; then
+            echo "::error::Tag v$TAG does not match package.json ($PKG) and companion/manifest.json ($MAN). Bump both, commit, then tag."
+            exit 1
+          fi
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Test
+        run: yarn test
+
+      - name: Package (build + companion-surface-build)
+        run: yarn package
+
+      - name: Collect package
+        run: |
+          mkdir -p release
+          find . -maxdepth 2 -name '*.tgz' -not -path './node_modules/*' -exec cp {} release/ \;
+          ls -l release
+          if [ -z "$(ls release/*.tgz 2>/dev/null)" ]; then
+            echo "::error::yarn package produced no .tgz"
+            exit 1
+          fi
+
+      - name: Write release notes
+        run: |
+          {
+            echo "## Install"
+            echo
+            echo "1. Download the \`.tgz\` below."
+            echo "2. In Companion (4.3 or newer): **Modules** → **Import module package** → select the file."
+            echo "3. Set up the EN16 once with Grid Editor, as described below. Full instructions are in the module's help in Companion."
+            echo
+            echo "## EN16 setup (once, with Grid Editor)"
+            echo
+            echo "- Leave **all 16 encoders on factory defaults**. Storing code on many encoders can crash the EN16 on Store."
+            echo "- On page 1: **Clear to firmware defaults**, then **Store**."
+            echo "- **System element → Setup event:** replace with the Setup code below."
+            echo "- **System element → Utility event:** \`midi_send(0, 176, 100, 127)\`"
+            echo "- Click **Store**, then close Grid Editor before starting Companion."
+            echo
+            echo "<details><summary>grid/en16-companion.lua</summary>"
+            echo
+            echo '```lua'
+            cat grid/en16-companion.lua
+            echo '```'
+            echo
+            echo "</details>"
+            echo
+            echo "Requires EN16 firmware 1.5.8 or newer and Grid Editor 1.7 or newer."
+          } > release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.tgz
+          body_path: release-notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true

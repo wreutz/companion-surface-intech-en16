@@ -48,6 +48,16 @@ This module was written against the published API reference. It hasn't been run 
 3. **Grid Lua names:** `encoder_mode`, `led_color_min/mid/max`, `led_value`, `midi_send` and `midirx_cb` follow the Grid reference manual. Check them against your firmware version, and keep each event within the Editor's character limit.
 4. **MIDI port name** on your OS. Override detection with `COMPANION_GRID_MIDI_MATCH`.
 
+## Releasing
+
+Bump `version` in **both** `package.json` and `companion/manifest.json`, commit, then:
+
+```sh
+git tag v0.5.0 && git push --tags
+```
+
+GitHub Actions (`.github/workflows/release.yml`) checks that the tag matches both files, then builds, tests and packages the module, and publishes a GitHub Release. The release has the `.tgz` attached and the EN16 setup in its notes. Users install it with **Modules → Import module package** in Companion. Tags with a suffix, such as `v1.0.0-beta.1`, become pre-releases.
+
 ## Possible extensions
 
 - Several chained Grid modules on one USB port: give each module its own input/colour channels and declare one surface per module, or a bigger layout.

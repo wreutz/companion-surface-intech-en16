@@ -63,7 +63,7 @@ Channels are 1-based in the UI and 0-based in code and Lua (ch 14 = 13). Control
 - LED call that works: `ele[i]:led_color(layer, {{r, g, b, 1}})` plus `led_value(i, layer, 255)`, on layer 1. Brightness = the RGB values themselves (darker colour = dimmer).
 - **The Lua heap is about 70 KB and the MIDI callback must not allocate.** Creating closures or tables per message (e.g. `pcall(function() ... end)`) leaked until the EN16 froze after some minutes of colour traffic. Use pre-allocated tables (`C[i]`, `T`) and a named function with `pcall(apply, i, c)`, then `pcall(collectgarbage, 'step')`. It survived a stress test with a full refresh every 1 s.
 - Lots of LED calls or `print`s at boot overflow the output buffer (`#stdoFull`, `CDC TX dropped`). Keep Setup light, print at most once, and never let Lua errors escape (wrap in `pcall`).
-- MIDI arriving while the EN16 boots froze it, and its hello is often sent before Companion has opened the port. The module therefore **gates all sending** until the EN16 sends any MIDI or `startupDelaySeconds` has passed (default 5).
+- MIDI arriving while the EN16 boots froze it, and its hello is often sent before Companion has opened the port. The module therefore **gates all sending** until the EN16 sends any MIDI or `startupDelaySeconds` has passed (default 2).
 - `Grid Editor` shows note 0 as "C-2" and note 32 as "G#0". MIDI Monitor shows CC 0 as "Bank Select".
 - `INFO_UF2.TXT` on the bootloader drive (hold the side button while plugging in) gives the chip. This unit: `SAMD51N20A-GRID`, bootloader `v1.26.10`. The firmware `.uf2` must match the chip.
 
@@ -81,8 +81,8 @@ Surface settings (defaults in `DEFAULT_CONFIG`, fields in `main.ts`):
 | inputChannel | 1 | channel the EN16 sends on |
 | redChannel | 14 | green = +1, blue = +2 |
 | gamma | 1 | 2.2 recommended when dimming via expressions |
-| logMidi | true | logs every MIDI message; the user turns it off in production (consider defaulting to false) |
-| startupDelaySeconds | 5 | wait before the first send unless the EN16 speaks first; 2 is likely fine now |
+| logMidi | false | logs every MIDI message; for troubleshooting |
+| startupDelaySeconds | 2 | wait before the first send unless the EN16 speaks first; raise to 5 if reconnects freeze the EN16 |
 | refreshSeconds | 0 | optional periodic full refresh; 1-2 s is safe since the Lua memory fix |
 | maxStepsPerTick | 8 | clamp for fast spins |
 
@@ -91,6 +91,15 @@ Surface settings (defaults in `DEFAULT_CONFIG`, fields in `main.ts`):
 - `test/protocol.test.ts` is pure and runs anywhere.
 - A fuller simulation test (scan, open, input, LED output, pacing, startup gating, refresh, presence debounce) was developed **outside this repo**. It needs fake `node_modules/@julusian/midi` (an EventEmitter-based Input/Output that records `sendMessage`) and a fake `@companion-surface/base` exporting `createModuleLogger`. Typechecking offline used hand-written `.d.ts` stubs transcribed from the API reference. If you recreate it, put the fakes under `test/` and never ship them.
 - Timing-based tests must account for the paced queue: wait about 100 ms or more after any full refresh before asserting.
+
+## Release / CI
+
+- `.github/workflows/ci.yml`: build + test on pushes and pull requests.
+- `.github/workflows/release.yml`: on a pushed tag `vX.Y.Z`, it checks that the tag matches `package.json` and `companion/manifest.json`, then builds, tests, runs `yarn package`, and attaches the `.tgz` to a GitHub Release. The release notes include the EN16 Lua setup.
+- To release: bump `version` in **both** `package.json` and `companion/manifest.json`, commit, then `git tag v0.5.0 && git push --tags`.
+- `yarn.lock` must be committed (CI uses `--frozen-lockfile`).
+- The packaged `.tgz` is built on Linux. Check once that it imports and loads the native MIDI addon on macOS and Windows (prebuilds must be included by `companion-surface-build`).
+- Official listing later: request the repo on the Bitfocus Slack, then submit tags through the Bitfocus Developer Portal.
 
 ## Conventions
 
