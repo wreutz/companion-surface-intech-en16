@@ -7,11 +7,12 @@
 	"description": "16 endless encoders with push and RGB LED feedback (no display), connected over USB MIDI",
 	"version": "0.5.0",
 	"license": "MIT",
-	"repository": "git+https://github.com/YOUR-USER/companion-surface-intech-en16.git",
-	"bugs": "https://github.com/YOUR-USER/companion-surface-intech-en16/issues",
+	"repository": "https://github.com/wreutz/companion-surface-intech-en16.git",
+	"bugs": "https://github.com/wreutz/companion-surface-intech-en16/issues",
 	"maintainers": [
 		{
-			"name": "YOUR NAME"
+			"name": "Wolfgang Reutz",
+			"email": "wreutz@gmail.com"
 		}
 	],
 	"keywords": [
