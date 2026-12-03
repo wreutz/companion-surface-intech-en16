@@ -1,0 +1,53 @@
+{
+	"$schema": "../node_modules/@companion-surface/base/assets/manifest.schema.json",
+	"type": "surface",
+	"id": "intech-en16",
+	"name": "Intech Studio Grid EN16",
+	"shortname": "en16",
+	"description": "16 endless encoders with push and RGB LED feedback (no display), connected over USB MIDI",
+	"version": "0.4.1",
+	"license": "MIT",
+	"repository": "git+https://github.com/YOUR-USER/companion-surface-intech-en16.git",
+	"bugs": "https://github.com/YOUR-USER/companion-surface-intech-en16/issues",
+	"maintainers": [
+		{
+			"name": "YOUR NAME"
+		}
+	],
+	"keywords": [
+		"intech",
+		"grid",
+		"en16",
+		"midi",
+		"encoder"
+	],
+	"products": [
+		"Grid EN16"
+	],
+	"runtime": {
+		"type": "node22",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"usbIds": [
+		{
+			"vendorId": 1003,
+			"productIds": [
+				60588,
+				60589
+			]
+		},
+		{
+			"vendorId": 12346,
+			"productIds": [
+				33059
+			]
+		},
+		{
+			"vendorId": 11914,
+			"productIds": [
+				4421
+			]
+		}
+	]
+}
